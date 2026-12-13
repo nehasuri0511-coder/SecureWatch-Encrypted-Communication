@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block content %}
+<div class="dashboard-heading"><div><div class="eyebrow">CONTROLLED MESSAGE NETWORK</div><h1>Communication dashboard</h1><p>Dispatches are encrypted and access activity is recorded.</p></div>
+{% if username=='admin' %}<a class="primary-button compact" href="{{ url_for('send_message') }}">＋ Compose dispatch</a>{% endif %}</div>
+<section class="summary-grid"><div class="stat-card"><div class="stat-top">Total dispatches</div><div class="stat-value">{{ counts.messages }}</div><div class="stat-description">Recorded messages</div></div>
+<div class="stat-card"><div class="stat-top">Unread messages</div><div class="stat-value">{{ counts.unread }}</div><div class="stat-description">New encrypted dispatches</div></div>
+<div class="stat-card"><div class="stat-top">Audit events</div><div class="stat-value">{{ counts.events }}</div><div class="stat-description">Security activity records</div></div>
+<div class="stat-card"><div class="stat-top">Identity</div><div class="stat-value" style="font-size:20px">{{ role }}</div><div class="stat-description">Role-based permissions</div></div></section>
+<section class="activity-card"><div class="activity-header"><div><h2>Encrypted dispatches</h2><p>Open an unread message to begin its 60-second viewing period.</p></div></div>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Subject</th><th>Origin</th><th>Sent time</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for m in messages %}<tr><td>#{{m.id}}</td><td>{{m.subject}}</td><td>{{m.origin_label}}</td><td>{{m.created_at}}</td><td><span class="badge {{ 'badge-success' if m.status=='OPENED' else ('badge-failed' if m.status=='DESTROYED' else 'badge-normal') }}">{{m.status}}</span></td>
+<td>{% if m.status=='UNREAD' %}<a class="secondary-button" href="{{ url_for('open_message',message_id=m.id) }}">Open securely</a>{% elif m.status=='DESTROYED' %}<span class="muted">Destroyed</span>{% else %}<span class="muted">Viewing started</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="empty-state">No dispatches have been sent yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="nav-actions">{% if username=='admin' %}<a class="secondary-button" href="{{url_for('audit')}}">Open security audit</a><a class="secondary-button" href="{{url_for('logs')}}">Login history</a>{% endif %}</div>
+{% endblock %}

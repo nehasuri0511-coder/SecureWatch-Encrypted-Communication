@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block content %}<section class="activity-card form-card"><div class="eyebrow">DECRYPTED MESSAGE · RESTRICTED VIEW</div><h1>{{msg.subject}}</h1><div class="notice danger">One-minute viewing window started. Do not navigate away before the timer ends.</div>
+<div class="message-body">{{plaintext}}</div><div class="timer">Self-destruction in <strong id="countdown">60</strong> seconds</div>
+<p class="muted">Opened by {{session.get('username')}} · {{msg.origin_label}}</p><a class="secondary-button" href="{{url_for('dashboard')}}">Return to dashboard</a></section>
+<script>
+let left={{remaining_seconds}};const out=document.getElementById('countdown');const id={{msg.id}};
+const tick=setInterval(async()=>{left--;out.textContent=Math.max(left,0);if(left<=0){clearInterval(tick);await fetch('/message/'+id+'/destroy',{method:'POST'});document.querySelector('.message-body').textContent='MESSAGE DESTROYED';document.querySelector('.message-body').classList.add('muted');out.textContent='0';}},1000);
+</script>{% endblock %}

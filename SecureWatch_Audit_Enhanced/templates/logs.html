@@ -1,0 +1,238 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureWatch | Login History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <main class="dashboard-page">
+
+        <header class="topbar">
+            <a href="{{ url_for('home') }}" class="dashboard-brand">
+                <span class="mini-shield">S</span>
+                <span>SecureWatch</span>
+            </a>
+
+            <div class="topbar-right">
+                <span class="admin-badge">
+                    <span class="status-dot"></span>
+                    Administrator
+                </span>
+                <a href="{{ url_for('logout') }}" class="logout-link">
+                    Sign out
+                </a>
+            </div>
+        </header>
+
+        <section class="dashboard-content">
+
+            <div class="breadcrumb">
+                SECURITY CENTER <span>/</span> LOGIN HISTORY
+            </div>
+
+            <div class="dashboard-heading">
+                <div>
+                    <div class="eyebrow">SECURITY OPERATIONS</div>
+                    <h1>Login activity</h1>
+                    <p>Review authentication attempts recorded by your system.</p>
+                </div>
+
+                <a href="{{ url_for('home') }}" class="secondary-button back-button">
+                    ← Back to home
+                </a>
+            </div>
+
+            <section class="summary-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total attempts</span>
+                        <span class="stat-icon blue-icon">↗</span>
+                    </div>
+                    <div class="stat-value">{{ attempts|length }}</div>
+                    <div class="stat-description">Recorded login events</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Successful logins</span>
+                        <span class="stat-icon green-icon">✓</span>
+                    </div>
+                    <div class="stat-value">
+                        {{ attempts|selectattr('status', 'equalto', 'SUCCESS')|list|length }}
+                    </div>
+                    <div class="stat-description">Authenticated attempts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Failed logins</span>
+                        <span class="stat-icon red-icon">!</span>
+                    </div>
+                    <div class="stat-value">
+                        {{ attempts|selectattr('status', 'equalto', 'FAILED')|list|length }}
+                    </div>
+                    <div class="stat-description">Unsuccessful attempts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Suspicious events</span>
+                        <span class="stat-icon amber-icon">⚑</span>
+                    </div>
+                    <div class="stat-value">
+                        {{ attempts|selectattr('risk', 'equalto', 'SUSPICIOUS')|list|length }}
+                    </div>
+                    <div class="stat-description">Flagged by the detection rule</div>
+                </div>
+
+            </section>
+
+            <section class="activity-card">
+
+                <div class="activity-header">
+                    <div>
+                        <h2>Authentication records</h2>
+                        <p>Latest attempts appear first.</p>
+                    </div>
+
+                    <span class="record-count">
+                        {{ attempts|length }} records
+                    </span>
+                </div>
+
+                <div class="filter-row">
+                    <input
+                        type="search"
+                        id="tableSearch"
+                        placeholder="Search username, status or IP..."
+                        aria-label="Search login history"
+                    >
+
+                    <select id="statusFilter" aria-label="Filter by status">
+                        <option value="all">All statuses</option>
+                        <option value="SUCCESS">Success</option>
+                        <option value="FAILED">Failed</option>
+                    </select>
+                </div>
+
+                <div class="table-scroll">
+                    <table id="historyTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Status</th>
+                                <th>Date &amp; time</th>
+                                <th>IP address</th>
+                                <th>Risk level</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for attempt in attempts %}
+                            <tr>
+                                <td class="id-cell">#{{ attempt.id }}</td>
+                                <td class="username-cell">
+                                    {{ attempt.username }}
+                                </td>
+
+                                <td>
+                                    {% if attempt.status == 'SUCCESS' %}
+                                    <span class="badge badge-success">SUCCESS</span>
+                                    {% else %}
+                                    <span class="badge badge-failed">FAILED</span>
+                                    {% endif %}
+                                </td>
+
+                                <td class="time-cell">
+                                    {{ attempt.attempt_time }}
+                                </td>
+
+                                <td class="ip-cell">
+                                    {{ attempt.ip_address or 'Unknown' }}
+                                </td>
+
+                                <td>
+                                    {% if attempt.risk == 'SUSPICIOUS' %}
+                                    <span class="badge badge-suspicious">SUSPICIOUS</span>
+                                    {% else %}
+                                    <span class="badge badge-normal">NORMAL</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-icon">⌕</div>
+                                    <strong>No login activity yet</strong>
+                                    <p>Login attempts will appear here when recorded.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <div id="noResults" class="no-results" hidden>
+                        No matching login records found.
+                    </div>
+                </div>
+
+                <div class="table-footer">
+                    <span>SecureWatch · Authentication audit</span>
+                    <a href="{{ url_for('home') }}">Return to dashboard home →</a>
+                </div>
+
+            </section>
+
+            <div class="dashboard-notice">
+                <span>ⓘ</span>
+                Risk labels reflect the application's current detection rule.
+                Review suspicious records before drawing conclusions.
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        const searchInput = document.getElementById("tableSearch");
+        const statusFilter = document.getElementById("statusFilter");
+        const table = document.getElementById("historyTable");
+        const noResults = document.getElementById("noResults");
+
+        function filterRows() {
+            const query = searchInput.value.toLowerCase().trim();
+            const selectedStatus = statusFilter.value;
+            const rows = table.querySelectorAll("tbody tr");
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                if (!row.querySelector(".badge")) {
+                    return;
+                }
+
+                const text = row.innerText.toLowerCase();
+                const matchesSearch = text.includes(query);
+                const matchesStatus =
+                    selectedStatus === "all" ||
+                    row.innerText.includes(selectedStatus);
+
+                const show = matchesSearch && matchesStatus;
+                row.hidden = !show;
+
+                if (show) visibleCount++;
+            });
+
+            noResults.hidden = visibleCount !== 0;
+        }
+
+        searchInput.addEventListener("input", filterRows);
+        statusFilter.addEventListener("change", filterRows);
+    </script>
+
+</body>
+</html>

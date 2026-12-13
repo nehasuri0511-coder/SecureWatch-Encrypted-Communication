@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block content %}<div class="dashboard-heading"><div><div class="eyebrow">ADMIN OFFICER ONLY</div><h1>Compose encrypted dispatch</h1><p>Only the Admin Officer account can send messages.</p></div></div>
+<section class="activity-card form-card"><form method="POST"><div class="form-group"><label>Subject</label><input name="subject" maxlength="120" required placeholder="Enter dispatch subject"></div>
+<div class="form-group"><label>Confidential message</label><textarea name="message" rows="8" required placeholder="Type the message to be encrypted..."></textarea></div>
+<div class="notice">Recipient key access is provisioned for the three registered identities. Message content is encrypted using AES-256-GCM.</div>
+<button class="primary-button" type="submit">Encrypt and send dispatch →</button></form></section>{% endblock %}
